@@ -1,0 +1,288 @@
+{% extends 'blog/base_blog.html' %}
+
+{% block title %}Blog - {{ profile.name }}{% endblock %}
+
+{% block content %}
+<!-- Blog Hero -->
+<section class="bg-light section-padding" style="padding-top: 120px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">Blog</h1>
+                <p class="lead text-muted">Thoughts, tutorials, and insights about web development and technology</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Content -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Search and Filters -->
+                <div class="card border-0 shadow-sm mb-5">
+                    <div class="card-body p-4">
+                        <form method="get" class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label for="search" class="form-label">Search Posts</label>
+                                <input type="text" class="form-control" id="search" name="search" 
+                                       value="{{ search_query }}" placeholder="Search blog posts...">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category" onchange="this.form.submit()">
+                                    <option value="">All Categories</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.slug }}" 
+                                            {% if current_category and current_category.slug == category.slug %}selected{% endif %}>
+                                        {{ category.name }} ({{ category.post_count }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Search</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Featured Posts -->
+                {% if not search_query and not current_category and not current_tag and featured_posts %}
+                <div class="mb-5">
+                    <h3 class="h4 mb-4">Featured Posts</h3>
+                    <div class="row g-4">
+                        {% for post in featured_posts %}
+                        <div class="col-md-6">
+                            <div class="card blog-post-card h-100">
+                                {% if post.featured_image %}
+                                <img src="{{ post.featured_image.url }}" class="card-img-top" alt="{{ post.title }}"
+                                     style="height: 200px; object-fit: cover;">
+                                {% endif %}
+                                <div class="card-body">
+                                    <div class="post-meta mb-2">
+                                        <span class="badge bg-primary">{{ post.category.name }}</span>
+                                        <small class="ms-2">{{ post.publish_date|date:"M d, Y" }}</small>
+                                    </div>
+                                    <h5 class="card-title">{{ post.title }}</h5>
+                                    <p class="post-excerpt">{{ post.excerpt|truncatewords:20 }}</p>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <a href="{{ post.get_absolute_url }}" class="read-more">Read More →</a>
+                                    <small class="text-muted float-end">{{ post.reading_time }} min read</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- All Posts -->
+                <h3 class="h4 mb-4">
+                    {% if current_category %}
+                    Category: {{ current_category.name }}
+                    {% elif current_tag %}
+                    Tag: {{ current_tag.name }}
+                    {% elif search_query %}
+                    Search Results for "{{ search_query }}"
+                    {% else %}
+                    Latest Posts
+                    {% endif %}
+                </h3>
+
+                {% for post in posts %}
+                <article class="card blog-post-card mb-4">
+                    <div class="row g-0">
+                        {% if post.featured_image %}
+                        <div class="col-md-4">
+                            <img src="{{ post.featured_image.url }}" class="img-fluid h-100" alt="{{ post.title }}"
+                                 style="object-fit: cover; min-height: 200px;">
+                        </div>
+                        {% endif %}
+                        <div class="col-md-{% if post.featured_image %}8{% else %}12{% endif %}">
+                            <div class="card-body d-flex flex-column h-100">
+                                <div class="post-meta mb-2">
+                                    <span class="badge bg-primary">{{ post.category.name }}</span>
+                                    {% if post.featured %}
+                                    <span class="badge bg-warning text-dark">Featured</span>
+                                    {% endif %}
+                                    <small class="ms-2">{{ post.publish_date|date:"M d, Y" }}</small>
+                                </div>
+                                
+                                <h3 class="card-title h5">
+                                    <a href="{{ post.get_absolute_url }}" class="text-decoration-none text-dark">
+                                        {{ post.title }}
+                                    </a>
+                                </h3>
+                                
+                                <p class="post-excerpt flex-grow-1">{{ post.excerpt }}</p>
+                                
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <a href="{{ post.get_absolute_url }}" class="read-more">Read More →</a>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-clock me-1"></i>{{ post.reading_time }} min read
+                                        {% if post.tags.exists %}
+                                        <i class="fas fa-tags ms-3 me-1"></i>
+                                        {% for tag in post.tags.all|slice:":2" %}
+                                        <span class="badge bg-light text-dark">{{ tag.name }}</span>
+                                        {% endfor %}
+                                        {% if post.tags.count > 2 %}
+                                        <span class="badge bg-light text-dark">+{{ post.tags.count|add:"-2" }}</span>
+                                        {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="text-center py-5">
+                    <i class="fas fa-blog fa-4x text-muted mb-3"></i>
+                    <h3 class="text-muted">No posts found</h3>
+                    <p class="text-muted">
+                        {% if search_query %}
+                        No posts match your search criteria. Try different keywords.
+                        {% else %}
+                        No blog posts have been published yet. Check back soon!
+                        {% endif %}
+                    </p>
+                    {% if search_query or current_category or current_tag %}
+                    <a href="{% url 'blog:post_list' %}" class="btn btn-primary">View All Posts</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <!-- Pagination -->
+                {% if posts.has_other_pages %}
+                <nav aria-label="Blog pagination" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if posts.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ posts.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category.slug }}{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in posts.paginator.page_range %}
+                            {% if posts.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category.slug }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if posts.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ posts.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category.slug }}{% endif %}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 100px;">
+                    <!-- Newsletter Subscription -->
+                    <div class="sidebar-widget">
+                        <h4 class="h5 mb-3">Newsletter</h4>
+                        <p class="text-muted small mb-3">Subscribe to get the latest posts and updates delivered to your inbox.</p>
+                        <form method="post" action="{% url 'blog:subscribe' %}" id="subscribe-form">
+                            {% csrf_token %}
+                            <div class="input-group">
+                                <input type="email" name="email" class="form-control" placeholder="Your email address" required>
+                                <button type="submit" class="btn btn-primary">Subscribe</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="sidebar-widget">
+                        <h4 class="h5 mb-3">Categories</h4>
+                        <ul class="list-unstyled">
+                            {% for category in categories %}
+                            <li class="mb-2">
+                                <a href="{% url 'blog:posts_by_category' category.slug %}" 
+                                   class="text-decoration-none d-flex justify-content-between align-items-center">
+                                    <span>{{ category.name }}</span>
+                                    <span class="badge bg-primary rounded-pill">{{ category.post_count }}</span>
+                                </a>
+                            </li>
+                            {% empty %}
+                            <li class="text-muted">No categories yet</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'blog:category_list' %}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                            View All Categories
+                        </a>
+                    </div>
+
+                    <!-- Popular Tags -->
+                    {% if popular_tags %}
+                    <div class="sidebar-widget">
+                        <h4 class="h5 mb-3">Popular Tags</h4>
+                        <div class="tag-cloud">
+                            {% for tag in popular_tags %}
+                            <a href="{% url 'blog:posts_by_tag' tag.slug %}">{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'blog:tag_list' %}" class="btn btn-outline-primary btn-sm w-100 mt-3">
+                            View All Tags
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- About Blog -->
+                    <div class="sidebar-widget">
+                        <h4 class="h5 mb-3">About This Blog</h4>
+                        <p class="text-muted small">
+                            Welcome to my blog where I share insights about web development, programming tips, 
+                            and my journey as a developer. Feel free to explore and leave comments!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // AJAX subscription form
+    document.getElementById('subscribe-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                form.reset();
+                alert('Thank you for subscribing!');
+            } else {
+                alert('Subscription failed. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Subscription failed. Please try again.');
+        });
+    });
+</script>
+{% endblock %}

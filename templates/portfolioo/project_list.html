@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - {{ profile.name }}{% endblock %}
+
+{% block content %}
+<!-- Projects Hero -->
+<section class="bg-light section-padding" style="padding-top: 120px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">My Projects</h1>
+                <p class="lead text-muted">A collection of my recent work and personal projects</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filters and Search -->
+<section class="section-padding pt-0">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <form method="get" class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="search" class="form-label">Search Projects</label>
+                                <input type="text" class="form-control" id="search" name="search" 
+                                       value="{{ search_query }}" placeholder="Search by title, description, or technologies...">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="type" class="form-label">Project Type</label>
+                                <select class="form-select" id="type" name="type">
+                                    <option value="">All Types</option>
+                                    {% for type_value, type_name in project_types %}
+                                    <option value="{{ type_value }}" {% if selected_type == type_value %}selected{% endif %}>
+                                        {{ type_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="row g-4">
+            {% for project in projects %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card project-card h-100">
+                    {% if project.image %}
+                    <img src="{{ project.image.url }}" class="card-img-top" alt="{{ project.title }}" 
+                         style="height: 250px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                         style="height: 250px;">
+                        <i class="fas fa-code fa-3x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-{% if project.project_type == 'web' %}primary{% elif project.project_type == 'mobile' %}success{% elif project.project_type == 'data' %}info{% else %}secondary{% endif %} mb-2">
+                                {{ project.get_project_type_display }}
+                            </span>
+                            {% if project.featured %}
+                            <span class="badge bg-warning text-dark mb-2">Featured</span>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="card-title">{{ project.title }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ project.description|truncatewords:25 }}</p>
+                        
+                        <div class="mt-auto">
+                            <p class="text-muted small mb-3">
+                                <i class="fas fa-code me-1"></i>{{ project.technologies|truncatewords:8 }}
+                            </p>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'project_detail' project.id %}" class="btn btn-primary btn-sm flex-fill">
+                                    View Details
+                                </a>
+                                {% if project.project_url %}
+                                <a href="{{ project.project_url }}" target="_blank" class="btn btn-outline-primary btn-sm" 
+                                   title="Live Demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                {% endif %}
+                                {% if project.github_url %}
+                                <a href="{{ project.github_url }}" target="_blank" class="btn btn-outline-dark btn-sm" 
+                                   title="GitHub Repository">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                <h3 class="text-muted">No projects found</h3>
+                <p class="text-muted">No projects match your search criteria. Try different filters.</p>
+                <a href="{% url 'project_list' %}" class="btn btn-primary">Clear Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Project Count -->
+        {% if projects %}
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <p class="text-muted">Showing {{ projects|length }} project{{ projects|length|pluralize }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
